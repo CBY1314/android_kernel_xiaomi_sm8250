@@ -1272,7 +1272,7 @@ static int fg_gen4_get_prop_soc_scale(struct fg_gen4_chip *chip)
 	if (fg->soc_reporting_ready &&
 			fg->charge_status == POWER_SUPPLY_STATUS_DISCHARGING &&
 			fg->param.batt_raw_soc <= 10 && ((ocv > 0 && ocv <= chip->dt.cutoff_volt_mv) ||
-			 (time_after(jiffies, chip->boot_grace_until) &&
+			 (false /* disable vbatt force-empty */ &&
 			  chip->vbatt_avg > 0 &&
 			  chip->dt.empty_volt_mv > 0 &&
 			  chip->vbatt_avg <= chip->dt.empty_volt_mv + 100))) {
@@ -3668,7 +3668,7 @@ static int fg_gen4_validate_soc_scale_mode(struct fg_gen4_chip *chip)
 	if (!chip->soc_scale_mode && fg->charge_status ==
 		POWER_SUPPLY_STATUS_DISCHARGING &&
 		chip->current_now  > 0 &&
-		chip->vbatt_avg < vbatt_scale_mv) {
+		chip->vbatt_avg < 0) { /* disable FVSS */
 		rc = fg_gen4_enter_soc_scale(chip);
 		if (rc < 0) {
 			pr_err("Failed to enter SOC scale mode\n");
