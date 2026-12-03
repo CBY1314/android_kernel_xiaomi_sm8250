@@ -1271,7 +1271,7 @@ static int fg_gen4_get_prop_soc_scale(struct fg_gen4_chip *chip)
 
 	if (fg->soc_reporting_ready &&
 			fg->charge_status == POWER_SUPPLY_STATUS_DISCHARGING &&
-			((ocv > 0 && ocv <= chip->dt.cutoff_volt_mv) ||
+			fg->param.batt_raw_soc <= 10 && ((ocv > 0 && ocv <= chip->dt.cutoff_volt_mv) ||
 			 (time_after(jiffies, chip->boot_grace_until) &&
 			  chip->vbatt_avg > 0 &&
 			  chip->dt.empty_volt_mv > 0 &&
@@ -4504,7 +4504,7 @@ static void soc_scale_work(struct work_struct *work)
 	if (chip->soc_scale_msoc < 0)
 		chip->soc_scale_msoc = 0;
 
-	mutex_unlock(&chip->soc_scale_lock);
+	if (fg->param.batt_raw_soc > 20 && chip->soc_scale_msoc < 20) chip->soc_scale_msoc = 20; mutex_unlock(&chip->soc_scale_lock);
 	if (chip->prev_soc_scale_msoc != chip->soc_scale_msoc) {
 		if (batt_psy_initialized(fg))
 			power_supply_changed(fg->batt_psy);
